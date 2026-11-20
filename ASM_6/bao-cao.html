@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo React CRUD</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --accent: #2563eb; --up: #d97706; --down: #2563eb; --code-bg: #f1f5f9;
+      --bad: #dc2626; --good: #16a34a; --box: #eff6ff; --box2: #fefce8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+        --accent: #60a5fa; --up: #fbbf24; --down: #60a5fa; --code-bg: #0b1220;
+        --bad: #f87171; --good: #4ade80; --box: #1e3a5f; --box2: #3f3a1a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 1.9rem; margin: 0 0 4px; }
+    h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--border); font-size: 1.35rem; }
+    h3 { margin: 24px 0 8px; font-size: 1.08rem; }
+    a { color: var(--accent); }
+    .meta { color: var(--muted); margin: 0 0 16px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0; }
+    figure { margin: 16px 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    figcaption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: 6px; }
+    svg { width: 100%; height: auto; display: block; }
+    svg text { fill: var(--text); font-family: inherit; }
+    svg .sub { fill: var(--muted); font-size: 12px; }
+    svg .box { fill: var(--box); stroke: var(--accent); stroke-width: 1.5; }
+    svg .box-app { fill: var(--box2); stroke: var(--up); stroke-width: 2; }
+    svg .box-cond { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    svg .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    svg .up { stroke: var(--up); stroke-width: 2; fill: none; }
+    svg .down { stroke: var(--down); stroke-width: 2; fill: none; }
+    svg .lbl-up { fill: var(--up); font-size: 12px; font-weight: 600; }
+    svg .lbl-down { fill: var(--down); font-size: 12px; font-weight: 600; }
+    svg .ah-up { fill: var(--up); } svg .ah-down { fill: var(--down); }
+    table { width: 100%; border-collapse: collapse; font-size: .93rem; background: var(--card); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--code-bg); }
+    tr:last-child td { border-bottom: none; }
+    code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: .85rem; line-height: 1.5; margin: 8px 0; }
+    pre code { background: none; padding: 0; }
+    .err { border-left: 4px solid var(--bad); }
+    .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; color: #fff; background: var(--bad); vertical-align: middle; margin-right: 6px; }
+    .tag.warn { background: #d97706; }
+    .lbl { font-weight: 700; }
+    .bad { color: var(--bad); } .good { color: var(--good); }
+    ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Báo cáo bài tập React CRUD</h1>
+  <p class="meta">IT4409 – Công nghệ Web và Dịch vụ trực tuyến · Đỗ Thanh Sơn · MSSV 20235413</p>
+  <div class="links">
+    <span>Ứng dụng: <a href="./">cnweb-2026-1.vercel.app/ASM_6/</a></span>
+    <span>Mã nguồn: <a href="https://github.com/Doson-062/CNWEB_2026.1/tree/main/ASM_6">GitHub – ASM_6</a></span>
+  </div>
+
+  <p>Ứng dụng quản lý người dùng gồm 4 chức năng: Thêm, Sửa, Xóa và Tìm kiếm. Ứng dụng viết bằng React 18 (Functional Component, <code>useState</code>, <code>useEffect</code>), nạp qua CDN và biên dịch JSX bằng Babel ngay trên trình duyệt. Dữ liệu ban đầu tải từ <code>jsonplaceholder.typicode.com/users</code>.</p>
+
+  <!-- ============ 1 ============ -->
+  <h2>1. Sơ đồ Component Tree</h2>
+  <figure>
+    <svg viewBox="0 0 760 330" role="img" aria-label="Cây component: App có 3 con SearchForm, AddUser, ResultTable; AddUser và ResultTable mỗi cái render một UserForm dạng modal">
+      <!-- edges -->
+      <path class="edge" d="M380 72 V100 M120 100 H640 M120 100 V130 M380 100 V130 M640 100 V130 M380 204 V250 M640 204 V250"/>
+      <!-- App -->
+      <rect class="box-app" x="270" y="10" width="220" height="62" rx="8"/>
+      <text x="380" y="36" text-anchor="middle" font-weight="700" font-size="17">App</text>
+      <text x="380" y="58" text-anchor="middle" class="sub">state: kw, newUser</text>
+      <!-- children -->
+      <rect class="box" x="20" y="130" width="200" height="74" rx="8"/>
+      <text x="120" y="158" text-anchor="middle" font-weight="700" font-size="15">SearchForm</text>
+      <text x="120" y="180" text-anchor="middle" class="sub">không có state</text>
+      <text x="120" y="196" text-anchor="middle" class="sub">&lt;input&gt; tìm kiếm</text>
+
+      <rect class="box" x="280" y="130" width="200" height="74" rx="8"/>
+      <text x="380" y="158" text-anchor="middle" font-weight="700" font-size="15">AddUser</text>
+      <text x="380" y="180" text-anchor="middle" class="sub">state: adding, user</text>
+      <text x="380" y="196" text-anchor="middle" class="sub">nút "+ Thêm"</text>
+
+      <rect class="box" x="540" y="130" width="200" height="74" rx="8"/>
+      <text x="640" y="158" text-anchor="middle" font-weight="700" font-size="15">ResultTable</text>
+      <text x="640" y="180" text-anchor="middle" class="sub">state: users, loading, editing</text>
+      <text x="640" y="196" text-anchor="middle" class="sub">&lt;table&gt; + Sửa / Xóa</text>
+      <!-- grandchildren -->
+      <rect class="box-cond" x="280" y="250" width="200" height="62" rx="8"/>
+      <text x="380" y="276" text-anchor="middle" font-weight="700" font-size="15">UserForm (modal)</text>
+      <text x="380" y="298" text-anchor="middle" class="sub">chỉ hiện khi adding = true</text>
+
+      <rect class="box-cond" x="540" y="250" width="200" height="62" rx="8"/>
+      <text x="640" y="276" text-anchor="middle" font-weight="700" font-size="15">UserForm (modal)</text>
+      <text x="640" y="298" text-anchor="middle" class="sub">chỉ hiện khi editing ≠ null</text>
+    </svg>
+    <figcaption>Viền nét đứt: component được render có điều kiện.</figcaption>
+  </figure>
+  <p>Ngoài 4 component theo đề bài, em tách thêm component <code>UserForm</code> (modal gồm 8 ô nhập và 2 nút) vì form Thêm và form Sửa có cùng các trường. <code>AddUser</code> và <code>ResultTable</code> dùng chung <code>UserForm</code> và mỗi bên truyền vào dữ liệu và hàm xử lý của riêng mình.</p>
+
+  <!-- ============ 2 ============ -->
+  <h2>2. Sơ đồ luồng dữ liệu (State Lifting)</h2>
+  <figure>
+    <svg viewBox="0 0 760 270" role="img" aria-label="SearchForm gọi onChangeValue và AddUser gọi onAdd để gửi dữ liệu lên App; App truyền keyword và user xuống ResultTable; ResultTable gọi onAdded để App xoá newUser">
+      <defs>
+        <marker id="aUp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-up" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="aDown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-down" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <rect class="box" x="10" y="30" width="170" height="54" rx="8"/>
+      <text x="95" y="62" text-anchor="middle" font-weight="700">SearchForm</text>
+      <rect class="box" x="10" y="186" width="170" height="54" rx="8"/>
+      <text x="95" y="218" text-anchor="middle" font-weight="700">AddUser</text>
+
+      <rect class="box-app" x="290" y="85" width="180" height="110" rx="8"/>
+      <text x="380" y="115" text-anchor="middle" font-weight="700" font-size="17">App</text>
+      <text x="380" y="142" text-anchor="middle" class="sub">kw = "bre"</text>
+      <text x="380" y="162" text-anchor="middle" class="sub">newUser = {…} / null</text>
+
+      <rect class="box" x="580" y="110" width="170" height="60" rx="8"/>
+      <text x="665" y="145" text-anchor="middle" font-weight="700">ResultTable</text>
+
+      <path class="up" d="M180 60 L288 112" marker-end="url(#aUp)"/>
+      <text x="252" y="58" text-anchor="middle" class="lbl-up">onChangeValue(text)</text>
+      <path class="up" d="M180 210 L288 170" marker-end="url(#aUp)"/>
+      <text x="236" y="224" text-anchor="middle" class="lbl-up">onAdd(user)</text>
+
+      <path class="down" d="M470 128 L578 128" marker-end="url(#aDown)"/>
+      <text x="525" y="118" text-anchor="middle" class="lbl-down">keyword, user</text>
+      <path class="up" d="M580 154 L472 154" marker-end="url(#aUp)" stroke-dasharray="5 4"/>
+      <text x="525" y="174" text-anchor="middle" class="lbl-up">onAdded()</text>
+    </svg>
+    <figcaption><span style="color:var(--up)">■</span> callback: dữ liệu đi từ con lên cha · <span style="color:var(--down)">■</span> props: dữ liệu đi từ cha xuống con</figcaption>
+  </figure>
+
+  <h3>Hai luồng dữ liệu</h3>
+  <ul>
+    <li><b>Tìm kiếm:</b> khi người dùng gõ vào <code>SearchForm</code>, component gọi <code>onChangeValue(e.target.value)</code>, tức là <code>setKeyword</code> của App. App cập nhật <code>kw</code> và render lại, truyền <code>keyword={kw}</code> xuống <code>ResultTable</code>. <code>ResultTable</code> dùng <code>users.filter(...)</code> để lọc danh sách.</li>
+    <li><b>Thêm:</b> <code>AddUser</code> kiểm tra dữ liệu rồi gọi <code>onAdd(user)</code>, tức là <code>setNewUser</code>. App truyền <code>user={newUser}</code> xuống <code>ResultTable</code>. <code>useEffect([user])</code> trong <code>ResultTable</code> thêm user vào mảng <code>users</code>, rồi gọi <code>onAdded()</code> để App đặt lại <code>newUser = null</code>.</li>
+  </ul>
+
+  <h3>Vì sao <code>kw</code> và <code>newUser</code> đặt ở App mà không đặt ở SearchForm hay AddUser?</h3>
+  <div class="card">
+    <ol>
+      <li><b>Nơi tạo dữ liệu khác nơi dùng dữ liệu.</b> <code>kw</code> do <code>SearchForm</code> tạo ra nhưng <code>ResultTable</code> mới là nơi dùng để lọc bảng. Tương tự, <code>newUser</code> do <code>AddUser</code> tạo ra nhưng phải được thêm vào danh sách trong <code>ResultTable</code>.</li>
+      <li><b>React chỉ truyền dữ liệu một chiều, từ cha xuống con, qua props.</b> <code>SearchForm</code>, <code>AddUser</code> và <code>ResultTable</code> là các component anh em, không truyền props trực tiếp cho nhau được. Nếu đặt <code>kw</code> trong <code>SearchForm</code> thì state này chỉ nằm trong <code>SearchForm</code>, và <code>ResultTable</code> không có cách nào đọc được.</li>
+      <li><b>Vì vậy phải "nâng" state lên cha chung gần nhất là App.</b> App giữ state, đưa <i>hàm cập nhật</i> (<code>setKeyword</code>, <code>setNewUser</code>) xuống cho con tạo dữ liệu, và đưa <i>giá trị</i> (<code>kw</code>, <code>newUser</code>) xuống cho con dùng dữ liệu. Mỗi dữ liệu chỉ có một nơi lưu (single source of truth) nên không phải đồng bộ hai bản sao.</li>
+      <li><b>Component con trở nên đơn giản và dễ tái sử dụng.</b> <code>SearchForm</code> chỉ cần biết "khi gõ thì gọi hàm được truyền vào" mà không cần biết ai dùng từ khóa. Có thể đổi chỗ hiển thị kết quả mà không cần sửa <code>SearchForm</code>.</li>
+    </ol>
+    <p style="margin-bottom:0">Ngược lại, những state chỉ một component dùng thì để ở chính component đó: <code>adding</code> và các ô nhập tạm (<code>user</code>) ở <code>AddUser</code>; <code>users</code>, <code>loading</code>, <code>editing</code> ở <code>ResultTable</code>. Nguyên tắc là đặt state ở component thấp nhất mà vẫn chứa mọi component cần dùng state đó.</p>
+  </div>
+
+  <!-- ============ 3 ============ -->
+  <h2>3. Bảng Props truyền từ App xuống component con</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Component con</th><th>Tên prop</th><th>Giá trị truyền từ App</th><th>Kiểu</th><th>Chiều dữ liệu</th><th>Mục đích</th></tr></thead>
+      <tbody>
+        <tr><td><b>SearchForm</b></td><td><code>onChangeValue</code></td><td><code>setKeyword</code></td><td>function</td><td>Con → Cha</td><td>Gửi từ khóa người dùng gõ lên App để cập nhật <code>kw</code></td></tr>
+        <tr><td><b>AddUser</b></td><td><code>onAdd</code></td><td><code>setNewUser</code></td><td>function</td><td>Con → Cha</td><td>Gửi đối tượng user mới (đã kiểm tra) lên App</td></tr>
+        <tr><td rowspan="3"><b>ResultTable</b></td><td><code>keyword</code></td><td><code>kw</code></td><td>string</td><td>Cha → Con</td><td>Từ khóa để lọc danh sách theo name / username</td></tr>
+        <tr><td><code>user</code></td><td><code>newUser</code></td><td>object | null</td><td>Cha → Con</td><td>User mới cần thêm vào bảng; <code>null</code> nghĩa là không có user nào cần thêm</td></tr>
+        <tr><td><code>onAdded</code></td><td><code>() =&gt; setNewUser(null)</code></td><td>function</td><td>Con → Cha</td><td>Báo cho App biết đã thêm xong để đặt lại <code>newUser = null</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Props của component phụ <code>UserForm</code> (do <code>AddUser</code> và <code>ResultTable</code> truyền vào): <code>title</code>, <code>value</code> (đối tượng user đang nhập), <code>onChange(id, value)</code>, <code>onSubmit</code>, <code>onCancel</code>, <code>submitText</code>.</p>
+
+  <!-- ============ 4 ============ -->
+  <h2>4. Các lỗi gặp phải và cách sửa</h2>
+  <p>Khi làm theo code mẫu trong tài liệu, em gặp các lỗi sau. Thông báo lỗi bên dưới được chép nguyên văn từ Console của Chrome DevTools.</p>
+
+  <div class="card err">
+    <h3 style="margin-top:0"><span class="tag warn">Warning</span>Lỗi 1: Trùng <code>key</code> sau khi Xóa rồi Thêm</h3>
+    <p><span class="lbl">Hiện tượng:</span> Xóa user có id 3, sau đó thêm một user mới. User mới cũng nhận id <b>10</b>, trùng với "Clementina DuBuque". Console báo:</p>
+    <pre><code>Warning: Encountered two children with the same key, `10`. Keys should be unique so that
+components maintain their identity across updates. Non-unique keys may cause children to be
+duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+    at tbody</code></pre>
+    <p>Sau đó, bấm Xóa ở một trong hai dòng có id 10 thì cả hai dòng cùng bị xóa (vì <code>filter(u =&gt; u.id !== 10)</code>). Bấm Sửa rồi Lưu thì cả hai dòng cùng bị ghi đè.</p>
+    <p><span class="lbl">Nguyên nhân:</span> code mẫu tạo id bằng <code>prev.length + 1</code>. Sau khi xóa 1 user, mảng còn 9 phần tử nên id mới là 10, trong khi id 10 vẫn đang tồn tại. Số lượng phần tử không bằng id lớn nhất.</p>
+    <p><span class="lbl">Cách sửa:</span> lấy id lớn nhất hiện có rồi cộng 1.</p>
+<pre><code><span class="bad">- setUsers((prev) =&gt; [...prev, { ...user, id: prev.length + 1 }]);</span>
+<span class="good">+ setUsers((prev) =&gt; [...prev, { ...user, id: Math.max(0, ...prev.map((u) =&gt; u.id)) + 1 }]);</span></code></pre>
+  </div>
+
+  <div class="card err">
+    <h3 style="margin-top:0"><span class="tag">Lỗi logic</span>Lỗi 2: Bấm "Thêm" nhưng form không hiện</h3>
+    <p><span class="lbl">Hiện tượng:</span> Bấm nút "Thêm", form nhập không xuất hiện và Console cũng không báo lỗi gì.</p>
+    <p><span class="lbl">Nguyên nhân:</span> nút Hủy trong code mẫu viết <code>onClick={setAdding(false)}</code>. Cách viết này <b>gọi hàm ngay khi render</b> chứ không truyền hàm vào. Khi bấm "Thêm", <code>adding = true</code> làm form bắt đầu được render. Trong lúc render nút Hủy, <code>setAdding(false)</code> chạy luôn, nên React render lại với <code>adding = false</code> và form biến mất ngay.</p>
+    <p><span class="lbl">Cách sửa:</span> truyền một hàm (arrow function) để React chỉ gọi khi người dùng bấm.</p>
+<pre><code><span class="bad">- &lt;button onClick={setAdding(false)}&gt;Hủy&lt;/button&gt;</span>
+<span class="good">+ &lt;button onClick={() =&gt; setAdding(false)}&gt;Hủy&lt;/button&gt;</span></code></pre>
+  </div>
+
+  <div class="card err">
+    <h3 style="margin-top:0"><span class="tag">Error</span>Lỗi 3: <code>ReactDOM is not defined</code></h3>
+    <p><span class="lbl">Hiện tượng:</span> Trang trắng, Console báo:</p>
+    <pre><code>Uncaught ReferenceError: ReactDOM is not defined</code></pre>
+    <p><span class="lbl">Nguyên nhân:</span> trong tài liệu PDF, link CDN bị ngắt dòng giữa chữ <code>react-</code> và <code>dom</code>. Khi copy, link thành <code>.../umd/reactdom.development.js</code> (mất dấu <code>-</code>). File này không tồn tại (lỗi 404) nên biến toàn cục <code>ReactDOM</code> không được tạo.</p>
+    <p><span class="lbl">Cách sửa:</span> sửa lại đúng tên file. Em cũng ghi rõ phiên bản cụ thể để tránh CDN tự đổi sang phiên bản khác.</p>
+<pre><code><span class="bad">- &lt;script src="https://unpkg.com/react-dom@18/umd/reactdom.development.js"&gt;&lt;/script&gt;</span>
+<span class="good">+ &lt;script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"&gt;&lt;/script&gt;</span></code></pre>
+  </div>
+
+  <div class="card err">
+    <h3 style="margin-top:0"><span class="tag">Lỗi logic</span>Lỗi 4: Sửa trên form làm thay đổi luôn dữ liệu trong bảng</h3>
+    <p><span class="lbl">Hiện tượng:</span> Lúc đầu em viết <code>setEditing(u)</code> và sửa trực tiếp <code>editing[field] = value</code>. Khi gõ tên mới rồi bấm <b>Hủy</b>, tên trong bảng vẫn bị đổi.</p>
+    <p><span class="lbl">Nguyên nhân:</span> object trong JavaScript được gán theo tham chiếu. <code>editing</code> và phần tử trong mảng <code>users</code> là <b>cùng một object</b>, nên sửa <code>editing</code> cũng là sửa trực tiếp state <code>users</code>. Cách làm này vi phạm nguyên tắc không được sửa trực tiếp state của React. <code>address</code> là object lồng bên trong nên cũng cần copy riêng.</p>
+    <p><span class="lbl">Cách sửa:</span> deep copy khi mở form, và cập nhật bằng cách tạo object mới bằng spread.</p>
+<pre><code><span class="bad">- setEditing(u);</span>
+<span class="good">+ setEditing({ ...u, address: { ...u.address } });</span>
+
+<span class="good">// cập nhật 1 trường, kể cả trường lồng trong address</span>
+<span class="good">+ ["street","suite","city"].includes(id)</span>
+<span class="good">+   ? { ...u, address: { ...u.address, [id]: value } }</span>
+<span class="good">+   : { ...u, [id]: value }</span></code></pre>
+  </div>
+
+  <p><b>Ghi chú:</b> Console còn hiện cảnh báo <code>You are using the in-browser Babel transformer. Be sure to precompile your scripts for production</code>. Cảnh báo này xuất hiện vì JSX được Babel biên dịch ngay trên trình duyệt theo yêu cầu của bài. Với dự án thực tế, cần biên dịch trước bằng công cụ build như Vite.</p>
+
+  <h2>5. Kết quả kiểm thử</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Chức năng</th><th>Thao tác</th><th>Kết quả</th></tr></thead>
+      <tbody>
+        <tr><td>Read</td><td>Mở trang</td><td class="good">Tải 10 user từ API</td></tr>
+        <tr><td>Tìm kiếm</td><td>Gõ "bret"</td><td class="good">Còn 1 dòng (Leanne Graham)</td></tr>
+        <tr><td>Delete</td><td>Xóa user id 3</td><td class="good">Còn 9 dòng</td></tr>
+        <tr><td>Create</td><td>Thêm khi để trống Name/Username</td><td class="good">Hiện thông báo "Vui lòng nhập Name và Username!"</td></tr>
+        <tr><td>Create</td><td>Thêm user sau khi đã xóa id 3</td><td class="good">User mới nhận id 11, không trùng id</td></tr>
+        <tr><td>Update</td><td>Sửa tên rồi bấm Hủy</td><td class="good">Dữ liệu trong bảng giữ nguyên</td></tr>
+        <tr><td>Update</td><td>Sửa name và street rồi bấm Lưu</td><td class="good">Cập nhật đúng; suite và city cũ vẫn giữ nguyên</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
