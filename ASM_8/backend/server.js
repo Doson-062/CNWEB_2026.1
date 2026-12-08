@@ -6,7 +6,7 @@ const { fail, mongooseDetails } = require("./utils/http");
 
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", 1); // chạy sau proxy của host (Render...) -> req.ip là IP thật của client
+app.set("trust proxy", 1); // chạy sau proxy của Vercel -> req.ip là IP thật của client
 
 // CORS: chỉ cho phép origin trong danh sách trắng
 const allowed = (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -18,6 +18,22 @@ app.use(cors({
   maxAge: 600,
 }));
 app.use(express.json({ limit: "100kb" }));
+
+// Kết nối MongoDB một lần cho mỗi instance; trên Vercel (serverless) kết nối khi có request đầu tiên
+let connecting = null;
+async function connectDb() {
+  connecting ??= mongoose.connect(process.env.MONGODB_URI);
+  try {
+    await connecting;
+  } catch (err) {
+    connecting = null; // lần sau thử kết nối lại
+    throw err;
+  }
+}
+app.use(async (req, res, next) => {
+  await connectDb();
+  next();
+});
 
 app.use("/api/v1", require("./routes/auth"));
 app.use("/api/v1/users", require("./routes/users"));
@@ -41,16 +57,19 @@ app.use((err, req, res, next) => {
   fail(res, 500, "INTERNAL_ERROR", "Đã có lỗi phía server. Vui lòng thử lại sau.");
 });
 
-async function start() {
-  const PORT = Number(process.env.PORT || 3001);
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log("Connected to MongoDB");
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-  } catch (err) {
-    console.error("MongoDB Error:", err.message);
-    process.exit(1);
-  }
-}
+module.exports = app; // Vercel dùng app được export
 
-start();
+// Chạy ở máy local: node server.js
+if (require.main === module) {
+  const PORT = Number(process.env.PORT || 3001);
+  (async () => {
+    try {
+      await connectDb();
+      console.log("Connected to MongoDB");
+      app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    } catch (err) {
+      console.error("MongoDB Error:", err.message);
+      process.exit(1);
+    }
+  })();
+}

@@ -7,7 +7,7 @@
 | Thành phần | Đường dẫn |
 |---|---|
 | Frontend (Vercel) | https://cnweb-2026-1.vercel.app/ASM_8/ |
-| Backend (Render) | https://rbac-20235413.onrender.com/api/v1 |
+| Backend (Vercel) | https://rbac-20235413.vercel.app/api/v1 |
 | Postman collection | `postman/IT4409_RBAC_T01-T24.postman_collection.json` |
 
 ## Cấu trúc
@@ -52,4 +52,4 @@ Kiểm thử: import collection trong `postman/` vào Postman → Run collection
 ## Phần mở rộng
 
 - Giới hạn đăng nhập sai: 5 lần sai / 15 phút theo IP + email → `429 TOO_MANY_ATTEMPTS` kèm header `Retry-After`.
-- Triển khai online: Frontend trên Vercel, Backend trên Render, CSDL MongoDB Atlas.
+- Triển khai online: Frontend trên Vercel, Backend là project Vercel riêng (thư mục backend), CSDL MongoDB Atlas.
